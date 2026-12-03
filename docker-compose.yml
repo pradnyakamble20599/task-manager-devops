@@ -1,0 +1,48 @@
+services:
+
+  database:
+    image: postgres:16-alpine
+    container_name: taskmanager-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - taskmanager-db-data:/var/lib/postgresql/data
+    networks:
+      - taskmanager-network
+
+  backend:
+    image: taskmanager-api:1.0
+    container_name: taskmanager-api
+    environment:
+      PORT: 5000
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+    ports:
+      - "5000:5000"
+    depends_on:
+      - database
+    networks:
+      - taskmanager-network
+
+  frontend:
+    image: taskmanager-frontend:1.0
+    container_name: taskmanager-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  taskmanager-db-data:
+    external: true
+
+networks:
+  taskmanager-network:
+    driver: bridge
